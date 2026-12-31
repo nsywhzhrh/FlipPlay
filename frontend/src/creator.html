@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio | FlipPlay</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/creator.css">
+</head>
+<body class="creator-page">
+    <main class="creator-container">
+        <header class="creator-header">
+            <div>
+                <a href="index.html" class="creator-brand">FlipPlay</a>
+                <p class="creator-subtitle">CREATOR STUDIO</p>
+            </div>
+            <div class="creator-header-actions">
+                <a href="index.html" class="creator-link">Lihat Website</a>
+                <button type="button" id="logout-button" class="creator-logout">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <section class="creator-welcome">
+            <p class="creator-eyebrow">CONTENT MANAGEMENT</p>
+            <h1>Creator Studio</h1>
+            <p>Kelola koleksi film, anime, dan konten FlipPlay dari satu tempat.</p>
+        </section>
+
+        <section class="creator-toolbar">
+            <div>
+                <h2>Daftar Konten</h2>
+                <p>Konten yang tersedia di FlipPlay.</p>
+            </div>
+            <button type="button" id="add-media-button" class="creator-primary-button">
+                + Tambah Konten
+            </button>
+        </section>
+
+        <div id="creator-loading" class="creator-message" hidden>
+            Memuat data konten...
+        </div>
+        <div id="creator-error" class="creator-message creator-error" hidden></div>
+        <div id="creator-empty" class="creator-message" hidden>
+            Belum ada konten yang tersedia.
+        </div>
+
+        <section id="media-list" class="creator-media-list"></section>
+
+        <section id="media-form-section" class="creator-form-section" hidden>
+            <div class="creator-form-heading">
+                <div>
+                    <p class="creator-eyebrow">CONTENT EDITOR</p>
+                    <h2 id="form-title">Tambah Konten</h2>
+                </div>
+                <button type="button" id="cancel-form-button" class="creator-cancel">
+                    Tutup
+                </button>
+            </div>
+
+            <form id="media-form" enctype="multipart/form-data">
+                <input type="hidden" id="media-id">
+
+                <label for="media-title">Judul Konten</label>
+                <input type="text" id="media-title" name="title" required>
+                <small class="field-error" data-error="title"></small>
+
+                <label for="media-genre">Genre</label>
+                <input type="text" id="media-genre" name="genre" required>
+                <small class="field-error" data-error="genre"></small>
+
+                <label for="media-year">Tahun</label>
+                <input type="number" id="media-year" name="year" min="1900" max="2100" required>
+                <small class="field-error" data-error="year"></small>
+
+                <label for="media-category">Kategori</label>
+                <select id="media-category" name="category" required>
+                    <option value="">Pilih kategori</option>
+                    <option value="Anime">Anime</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Manga">Manga</option>
+                    <option value="Light Novel">Light Novel</option>
+                </select>
+                <small class="field-error" data-error="category"></small>
+
+                <label for="media-file">Gambar Konten</label>
+                <input type="file" id="media-file" name="file_path" accept="image/jpeg,image/png,image/webp">
+                <small class="field-error" data-error="file_path"></small>
+                <p class="creator-file-hint">Format JPG, PNG, atau WEBP. Maksimal 10 MB.</p>
+
+                <div class="creator-form-actions">
+                    <button type="submit" id="save-media-button" class="creator-primary-button">
+                        Simpan Konten
+                    </button>
+                    <button type="button" id="cancel-form-button-bottom" class="creator-cancel">
+                        Batal
+                    </button>
+                </div>
+
+                <p id="form-status" class="creator-message" hidden></p>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/media.js" defer></script>
+    <script src="js/creator.js" defer></script>
+</body>
+</html>
