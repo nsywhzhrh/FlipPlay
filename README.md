@@ -1,59 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FlipPlay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**FlipPlay** adalah aplikasi web hiburan digital terintegrasi untuk menjelajahi katalog **Anime**, **Drama**, **Manga**, dan **Light Novel** dalam satu platform. Proyek ini menggunakan **Laravel** sebagai REST API backend (dengan autentikasi **JWT**) serta **HTML, JavaScript, dan Tailwind CSS** di sisi frontend (`frontend/`).
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Katalog & Pencarian Media**: Menampilkan daftar media beserta filter genre dan pencarian judul secara real-time (`GET /api/media`).
+- **Autentikasi JWT**: Registrasi, login, profil pengguna, dan logout (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`).
+- **Creator Studio**: Pengelolaan konten media (tambah, ubah, hapus) khusus pengguna dengan role `creator`.
+- **Koleksi Pribadi**: Menyimpan dan menghapus media ke koleksi pengguna.
+- **Review / Ulasan Media**: Pengguna dapat membaca, menulis, mengubah, dan menghapus ulasan pada setiap media.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Perubahan yang Ditambahkan (Fitur Review Media)
 
-## Learning Laravel
+Fitur review baru dikembangkan dari sisi database, API backend, hingga antarmuka frontend:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 1. Database & Model
+- Menambahkan tabel baru `reviews` melalui migration `database/migrations/2026_12_31_000000_create_reviews_table.php` dengan kolom:
+  - `id`, `user_id` (foreign key ke `users`), `media_id` (foreign key ke `media`), `content`, `created_at`, dan `updated_at`.
+  - Constraint `unique(['user_id', 'media_id'])` untuk mencegah duplikasi review pada media yang sama oleh pengguna yang sama.
+- Menambahkan model `App\Models\Review` beserta relasi `reviews()` pada `User` dan `Media`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Backend API, Validasi & Otorisasi
+- **Validasi (`App\Http\Requests\ReviewRequest`)**:
+  - Menghapus spasi berlebih (`trim`) sebelum validasi sehingga review kosong atau hanya berisi spasi ditolak.
+  - Panjang isi review wajib **10 hingga 500 karakter**.
+- **Resource (`App\Http\Resources\ReviewResource`)**: Menyertakan detail review dan nama pemberi ulasan (`user.name`).
+- **Controller (`App\Http\Controllers\ReviewController`)**:
+  - Identitas penulis (`user_id`) diambil langsung dari pengguna terautentikasi (`auth('api')->id()`).
+  - Menolak pembuatan review ganda pada media yang sama (`422`).
+  - Membatasi operasi ubah dan hapus hanya untuk pemilik review (`403` jika bukan pemilik).
+- **Endpoint API (`routes/api.php`)**:
+  - `GET /api/media/{medium}/reviews` — Melihat seluruh ulasan suatu media (publik).
+  - `POST /api/media/{medium}/reviews` — Membuat ulasan baru (memerlukan `auth:api`).
+  - `PUT/PATCH /api/reviews/{review}` — Mengubah ulasan milik sendiri (memerlukan `auth:api`).
+  - `DELETE /api/reviews/{review}` — Menghapus ulasan milik sendiri (memerlukan `auth:api`).
 
-## Laravel Sponsors
+### 3. Frontend (`frontend/src/`)
+- Menambahkan client API `frontend/src/js/reviews.js` yang terhubung ke endpoint review menggunakan `apiFetch`.
+- Menambahkan tombol **Login** di header (saat belum login), tombol **Lihat & Tulis Review** pada setiap kartu media, serta **Modal Ulasan** di `frontend/src/index.html` dan `frontend/src/script.js` untuk membaca ulasan, menulis ulasan (dengan penghitung karakter `0 / 500`), serta edit inline dan hapus khusus untuk pemilik ulasan.
+- Memperbarui hasil kompilasi CSS di `frontend/src/output.css`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 4. Pengujian Otomatis
+- Menambahkan `tests/Feature/ReviewTest.php` yang menguji akses publik melihat review, pembuatan review dengan `user_id` dari JWT, penolakan request tanpa login (`401`), validasi spasi/panjang karakter (`422`), pencegahan duplikat pada media yang sama (`422`), serta otorisasi edit/hapus hanya untuk pemilik (`403`).
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Cara Menjalankan Proyek
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. **Jalankan migrasi database:**
+   ```bash
+   php artisan migrate
+   ```
+2. **Jalankan server API Laravel:**
+   ```bash
+   php artisan serve
+   ```
+3. **Build Tailwind CSS frontend (jika mengubah tampilan):**
+   ```bash
+   cd frontend
+   npm run build
+   ```
+4. **Jalankan pengujian fitur review:**
+   ```bash
+   php artisan test --filter=ReviewTest
+   ```
